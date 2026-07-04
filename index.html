@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0a0720" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Moonlog" />
+  <title>Moonlog</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
+
+  <div id="app">
+    <header class="topbar">
+      <button id="btnToday" class="tb-btn" title="Jump to today">Today</button>
+      <div class="wordmark">moonlog</div>
+      <button id="btnBackup" class="tb-btn tb-icon" title="Backup &amp; privacy" aria-label="Backup">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 0 0 20 9 9 0 0 1 0-20Z"/></svg>
+      </button>
+    </header>
+
+    <main id="viewHome" class="view is-active">
+      <section class="dial" id="dial">
+        <div class="ring" id="ring"></div>
+        <div class="hub">
+          <div class="hub-sub" id="hubSub"></div>
+          <div class="hub-label" id="hubLabel">PERIOD IN</div>
+          <div class="hub-value" id="hubValue">—</div>
+          <div class="hub-unit" id="hubUnit">days</div>
+          <button class="hub-action" id="hubAction">Add Period</button>
+        </div>
+        <div class="dial-marker" aria-hidden="true"></div>
+      </section>
+
+      <section class="timeline" id="timeline">
+        <canvas id="chart"></canvas>
+        <div class="ticks" id="ticks"></div>
+        <div class="playhead" aria-hidden="true"></div>
+      </section>
+
+      <div class="phase-pills" id="phasePills"></div>
+
+      <section class="decode">
+        <div class="decode-kicker">Your Daily Decode</div>
+        <div class="decode-star" id="decodeStar" hidden></div>
+        <h2 class="decode-title" id="decodeTitle">Cycle Day —</h2>
+        <p class="decode-body" id="decodeBody"></p>
+      </section>
+    </main>
+
+    <!-- ===== Log sheet ===== -->
+    <div class="sheet" id="sheetLog" aria-hidden="true">
+      <div class="sheet-card">
+        <div class="sheet-grab"></div>
+        <div class="sheet-head">
+          <h2 id="logDateLabel">Log</h2>
+          <button class="sheet-x" data-close>&times;</button>
+        </div>
+        <div class="sheet-body">
+          <div class="field"><label>Flow</label><div class="chips" id="logFlow"></div></div>
+          <div class="field"><label>Mood</label><div class="chips" id="logMood"></div></div>
+          <div class="field"><label>Symptoms</label><div class="chips" id="logSymptoms"></div></div>
+          <div class="field"><label>Intimacy</label><div class="chips" id="logIntimacy"></div></div>
+          <div class="field"><label>Notes</label><textarea id="logNote" rows="3" placeholder="Anything worth remembering…"></textarea></div>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn ghost" id="logPeriodToggle">Mark period start</button>
+          <button class="btn primary" id="logSave">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Calendar ===== -->
+    <div class="view-overlay" id="viewCalendar" aria-hidden="true">
+      <div class="ov-head">
+        <button class="sheet-x" data-close>&times;</button>
+        <h2 id="calTitle">Calendar</h2>
+        <div class="ov-nav"><button id="calPrev">‹</button><button id="calNext">›</button></div>
+      </div>
+      <div class="cal-dow" id="calDow"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i class="lg period"></i>Period</span>
+        <span><i class="lg predicted"></i>Predicted</span>
+        <span><i class="lg fertile"></i>Fertile</span>
+        <span><i class="lg ovul"></i>Ovulation</span>
+      </div>
+    </div>
+
+    <!-- ===== Insights ===== -->
+    <div class="view-overlay" id="viewInsights" aria-hidden="true">
+      <div class="ov-head"><button class="sheet-x" data-close>&times;</button><h2>Insights</h2><div></div></div>
+      <div class="ov-body" id="insightsBody"></div>
+    </div>
+
+    <!-- ===== Settings ===== -->
+    <div class="view-overlay" id="viewSettings" aria-hidden="true">
+      <div class="ov-head"><button class="sheet-x" data-close>&times;</button><h2>Settings</h2><div></div></div>
+      <div class="ov-body" id="settingsBody"></div>
+    </div>
+
+    <!-- ===== Backup / privacy sheet ===== -->
+    <div class="sheet" id="sheetBackup" aria-hidden="true">
+      <div class="sheet-card">
+        <div class="sheet-grab"></div>
+        <div class="sheet-head"><h2>Backup &amp; privacy</h2><button class="sheet-x" data-close>&times;</button></div>
+        <div class="sheet-body">
+          <p class="muted small">Everything you log lives only in this browser — no account, no server, nothing sent anywhere. Use an <strong>encrypted backup</strong> to move to a new phone or keep a safe copy. You choose a passphrase; without it the file can't be read.</p>
+          <div class="field"><label>Passphrase</label><input id="bkPass" type="password" placeholder="Choose / enter passphrase" autocomplete="off" /></div>
+          <div class="row2">
+            <button class="btn primary" id="bkExport">Export encrypted backup</button>
+            <button class="btn ghost" id="bkImport">Import backup…</button>
+          </div>
+          <input id="bkFile" type="file" accept=".moonlog,application/json" hidden />
+          <p class="muted small" id="bkStatus"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Onboarding ===== -->
+    <div class="onboard" id="onboard" aria-hidden="true">
+      <div class="onboard-inner">
+        <div class="ob-moon" id="obMoon"></div>
+        <h1>moonlog</h1>
+        <p class="muted">A private period tracker. Your data never leaves this device.</p>
+        <div class="field"><label>When did your last period start?</label><input id="obLastStart" type="date" /></div>
+        <div class="row2">
+          <div class="field"><label>Typical cycle length</label><input id="obCycle" type="number" min="18" max="45" value="28" /></div>
+          <div class="field"><label>Typical period length</label><input id="obPeriod" type="number" min="1" max="12" value="5" /></div>
+        </div>
+        <button class="btn primary block" id="obStart">Begin</button>
+        <p class="muted tiny">Estimates only — not medical or contraceptive advice.</p>
+      </div>
+    </div>
+
+    <nav class="tabbar">
+      <button class="tab is-active" data-tab="home" aria-label="Home">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a7 7 0 1 0 0 18 9 9 0 0 1 0-18Z"/></svg>
+      </button>
+      <button class="tab" data-tab="calendar" aria-label="Calendar">
+        <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>
+      </button>
+      <button class="tab tab-fab" data-tab="log" aria-label="Log">
+        <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 6v12M6 12h12"/></svg>
+      </button>
+      <button class="tab" data-tab="insights" aria-label="Insights">
+        <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M4 19V5M4 15l5-5 4 3 7-8"/></svg>
+      </button>
+      <button class="tab" data-tab="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <script src="js/moon.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/cycle.js"></script>
+  <script src="js/decode.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/dial.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
